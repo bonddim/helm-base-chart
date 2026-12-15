@@ -157,7 +157,7 @@ Base Helm chart for Kubernetes - fully values-driven.
 | httpRoute.annotations | object | `{}` | Annotations for the HTTPRoute. |
 | httpRoute.parentRefs | list | `[]` | Gateway parentRefs this route attaches to. |
 | httpRoute.hostnames | list | `[]` | Hostnames matched by this route. |
-| httpRoute.rules | list | `[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]` | Routing rules. backendRefs are auto-populated from the Service. |
+| httpRoute.rules | list | `[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]` | Routing rules. When a rule omits backendRefs, they are auto-populated from the Service. Set `backendRefs: []` for a rule with no backends (e.g. redirect-only), or a list to use it as is. |
 | networkPolicy.enabled | bool | `false` | Whether to create a NetworkPolicy resource. |
 | networkPolicy.annotations | object | `{}` | Annotations for the NetworkPolicy. |
 | networkPolicy.labels | object | `{}` | Labels for the NetworkPolicy. |

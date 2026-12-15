@@ -375,7 +375,8 @@ httpRoute:
   # -- Hostnames matched by this route.
   # @section -- Network parameters
   hostnames: []
-  # -- Routing rules. backendRefs are auto-populated from the Service.
+  # -- Routing rules. When a rule omits backendRefs, they are auto-populated from the Service.
+  # Set `backendRefs: []` for a rule with no backends (e.g. redirect-only), or a list to use it as is.
   # @section -- Network parameters
   rules:
     - matches:
