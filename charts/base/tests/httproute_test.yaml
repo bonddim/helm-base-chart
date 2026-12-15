@@ -1,0 +1,97 @@
+suite: httproute backendRefs
+templates:
+  - network/httproute.yaml
+set:
+  httpRoute.enabled: true
+  httpRoute.parentRefs:
+    - name: gw
+  service.port: 8080
+tests:
+  - it: is not created unless enabled
+    set:
+      httpRoute.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: defaults backendRefs to the Service when the rule omits them
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: RELEASE-NAME
+              port: 8080
+              weight: 1
+      - equal:
+          path: spec.rules[0].matches[0].path.value
+          value: /
+
+  - it: adds the rollout Service with zero weight for canary rollouts
+    set:
+      workload: rollout
+      strategy.canary.steps: []
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: RELEASE-NAME
+              port: 8080
+              weight: 100
+            - group: ""
+              kind: Service
+              name: RELEASE-NAME-rollout
+              port: 8080
+              weight: 0
+
+  - it: renders no backendRefs when the rule sets an empty list
+    set:
+      httpRoute.rules:
+        - backendRefs: []
+          filters:
+            - type: RequestRedirect
+              requestRedirect:
+                statusCode: 301
+    asserts:
+      - notExists:
+          path: spec.rules[0].backendRefs
+      - equal:
+          path: spec.rules[0].filters[0].type
+          value: RequestRedirect
+
+  - it: passes custom backendRefs through as given
+    set:
+      httpRoute.rules:
+        - backendRefs:
+            - name: other
+              port: 80
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - name: other
+              port: 80
+
+  - it: handles a mix of rules independently
+    set:
+      httpRoute.rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /
+        - backendRefs: []
+          matches:
+            - path:
+                type: PathPrefix
+                value: /old
+    asserts:
+      - lengthEqual:
+          path: spec.rules
+          count: 2
+      - exists:
+          path: spec.rules[0].backendRefs
+      - notExists:
+          path: spec.rules[1].backendRefs

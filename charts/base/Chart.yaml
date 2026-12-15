@@ -2,7 +2,7 @@ apiVersion: v2
 name: base
 description: Base Helm chart for Kubernetes - fully values-driven.
 type: application
-version: 0.6.2
+version: 0.7.0
 appVersion: latest
 maintainers:
   - name: bonddim
