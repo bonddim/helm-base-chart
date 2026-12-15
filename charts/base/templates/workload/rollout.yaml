@@ -27,7 +27,7 @@ spec:
   selector:
     matchLabels: {{- include "base.selectorLabels" . | nindent 6 }}
   {{- with $strategy }}
-  strategy: {{- toYaml . | nindent 4 }}
+  strategy: {{- include "base.render.value" (dict "value" . "context" $) | nindent 4 }}
   {{- end }}
   template: {{- include "base.podTemplate" . | nindent 4 }}
   {{- with .Values.rollout.analysis }}
